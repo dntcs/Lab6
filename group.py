@@ -36,3 +36,6 @@ class Group(Figure):
             return
         for figure in self._figures:
             figure.moveBy(dx, dy, width, height)
+
+    def getFigures(self):
+        return self._figures

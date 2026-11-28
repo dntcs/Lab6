@@ -8,6 +8,7 @@ from rect import CSquare
 from triangle import CTriangle
 from line import CLine
 from container import Container
+from group import Group
 
 
 class PaintBox(QWidget):
@@ -73,6 +74,15 @@ class PaintBox(QWidget):
         dx = 0
         dy = 0
         shift = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
+        ctrl = bool(event.modifiers() & Qt.KeyboardModifier.ControlModifier)
+
+        if ctrl and key == Qt.Key.Key_G:
+            if shift:
+                self.ungroupSelected()
+            else:
+                self.groupSelected()
+            return
+        
         if key == Qt.Key.Key_Delete:
             for i in range(self.__container.getCount() - 1, -1, -1):
                 if self.__container.getFigure(i).isSelect():
@@ -110,6 +120,38 @@ class PaintBox(QWidget):
             if self.__container.getFigure(i).isSelect():
                 self.__container.getFigure(i).setColor(color)
         self.__color = color
+        self.update()
+
+    def groupSelected(self):
+        arr = []
+        for i in range(self.__container.getCount()):
+            if self.__container.getFigure(i).isSelect():
+                arr.append(i)
+        if len(arr) < 2:
+            return
+        figures = []
+        for i in arr:
+            figures.append(self.__container.getFigure(i))
+        group = Group(figures)
+        for i in reversed(arr):
+            self.__container.removeFigure(i)
+        self.__container.addFigure(group)
+        group.setSelect(True)
+        self.update()
+
+    def ungroupSelected(self):
+        group_indices = []
+        for i in range(self.__container.getCount()):
+            figure = self.__container.getFigure(i)
+            if figure.isSelect() and isinstance(figure, Group):
+                group_indices.append(i)
+        for i in reversed(group_indices):
+            group = self.__container.getFigure(i)
+            figures = group.getFigures()
+            group.setSelect(False)
+            self.__container.removeFigure(i)
+            for figure in figures:
+                self.__container.addFigure(figure)
         self.update()
 
     def resizeEvent(self, event):
