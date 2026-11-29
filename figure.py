@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from PyQt6.QtGui import QColor
 
 
 class Figure(ABC):
@@ -65,3 +66,15 @@ class Figure(ABC):
 
     def getColor(self):
         return self._color
+
+    def toDict(self):
+        return {"type": type(self).__name__, "x": self._x, "y": self._y, "w": self._w, "h": self._h, "color": self._color.name()}
+
+    @classmethod
+    def fromDict(cls, record):
+        x = record["x"]
+        y = record["y"]
+        w = record["w"]
+        h = record["h"]
+        color = QColor(record["color"])
+        return cls(x, y, w, h, color)

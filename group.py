@@ -39,3 +39,9 @@ class Group(Figure):
 
     def getFigures(self):
         return self._figures
+
+    def toDict(self):
+        figures = []
+        for figure in self._figures:
+            figures.append(figure.toDict())
+        return {"type": "Group", "figures": figures}

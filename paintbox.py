@@ -9,6 +9,7 @@ from triangle import CTriangle
 from line import CLine
 from container import Container
 from group import Group
+import json
 
 
 class PaintBox(QWidget):
@@ -153,6 +154,42 @@ class PaintBox(QWidget):
             for figure in figures:
                 self.__container.addFigure(figure)
         self.update()
+
+    def loadFromFile(self, filename):
+        with open(filename, "r", encoding="utf-8") as file:
+            data = json.load(file)
+        new_container = Container()
+        for record in data:
+            figure = self.createFigure(record)
+            new_container.addFigure(figure)
+        self.__container = new_container
+        self.update()
+
+    def createFigure(self, record):
+        figure_type = record["type"]
+        if figure_type == "Group":
+            figures = []
+            for child_record in record["figures"]:
+                figures.append(self.createFigure(child_record))
+            return Group(figures)
+        classes = {
+            "CCircle": CCircle,
+            "CEllipse": CEllipse,
+            "CRect": CRect,
+            "CSquare": CSquare,
+            "CTriangle": CTriangle,
+            "CLine": CLine,
+        }
+        figure_class = classes[figure_type]
+        return figure_class.fromDict(record)
+
+    def saveToFile(self, filename):
+        figures = []
+        for i in range(self.__container.getCount()):
+            figure = self.__container.getFigure(i)
+            figures.append(figure.toDict())
+        with open(filename, "w", encoding="utf-8") as file:
+            json.dump(figures, file, ensure_ascii=False, indent=4)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)

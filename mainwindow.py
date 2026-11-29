@@ -1,6 +1,6 @@
 from pathlib import Path
 from PyQt6 import uic
-from PyQt6.QtWidgets import QMainWindow, QColorDialog
+from PyQt6.QtWidgets import QMainWindow, QColorDialog, QFileDialog, QMessageBox
 from paintbox import PaintBox
 from PyQt6.QtGui import QAction
 from ellipse import CEllipse
@@ -58,6 +58,15 @@ class MainWindow(QMainWindow):
         toolbar.addAction(actColor)
         actColor.triggered.connect(self.onColor)
 
+        fileMenu = self.menuBar().addMenu("Файл")
+        actSave = QAction("Сохранить", self)
+        fileMenu.addAction(actSave)
+        actSave.triggered.connect(self.onSave)
+        
+        actOpen = QAction("Открыть холст", self)
+        fileMenu.addAction(actOpen)
+        actOpen.triggered.connect(self.onOpen)
+
     def onEllipse(self):
         self.__paint.setFigureClass(CEllipse)
     def onCircle(self):
@@ -74,3 +83,14 @@ class MainWindow(QMainWindow):
         color = QColorDialog.getColor()
         if color.isValid():
             self.__paint.applyColor(color)
+
+    def onSave(self):
+        filename, _ = QFileDialog.getSaveFileName(self, "Сохранить холст", "scene.json", "JSON (*.json)")
+        if filename:
+            self.__paint.saveToFile(filename)
+
+    def onOpen(self):
+        filename, _ = QFileDialog.getOpenFileName(self, "Открыть холст", "", "JSON (*.json)")
+        if not filename:
+            return
+        self.__paint.loadFromFile(filename)
